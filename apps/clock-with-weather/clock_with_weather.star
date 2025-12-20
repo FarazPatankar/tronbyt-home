@@ -4,6 +4,63 @@ load("http.star", "http")
 load("encoding/json.star", "json")
 load("schema.star", "schema")
 
+# Load weather icons from images folder
+load("images/sunny.png", SUNNY_FILE = "file")
+load("images/sunnyish.png", SUNNYISH_FILE = "file")
+load("images/moony.png", MOONY_FILE = "file")
+load("images/moonyish.png", MOONYISH_FILE = "file")
+load("images/cloudy.png", CLOUDY_FILE = "file")
+load("images/rainy.png", RAINY_FILE = "file")
+load("images/snowy.png", SNOWY_FILE = "file")
+load("images/thundery.png", THUNDERY_FILE = "file")
+load("images/foggy.png", FOGGY_FILE = "file")
+
+# Read icon data
+SUN_ICON = SUNNY_FILE.readall()
+SUNNYISH_ICON = SUNNYISH_FILE.readall()
+MOON_ICON = MOONY_FILE.readall()
+MOONYISH_ICON = MOONYISH_FILE.readall()
+CLOUD_ICON = CLOUDY_FILE.readall()
+RAIN_ICON = RAINY_FILE.readall()
+SNOW_ICON = SNOWY_FILE.readall()
+THUNDER_ICON = THUNDERY_FILE.readall()
+FOG_ICON = FOGGY_FILE.readall()
+
+def get_weather_icon(weather_code, is_day):
+    """Return appropriate icon based on WMO weather code and time of day."""
+    # WMO Weather interpretation codes (WW)
+    # 0: Clear sky
+    # 1, 2, 3: Mainly clear, partly cloudy, overcast
+    # 45, 48: Fog
+    # 51, 53, 55: Drizzle
+    # 61, 63, 65: Rain
+    # 66, 67: Freezing rain
+    # 71, 73, 75: Snow fall
+    # 77: Snow grains
+    # 80, 81, 82: Rain showers
+    # 85, 86: Snow showers
+    # 95, 96, 99: Thunderstorm
+
+    if weather_code == 0:
+        # Clear sky
+        return SUN_ICON if is_day else MOON_ICON
+    elif weather_code == 1:
+        # Mainly clear
+        return SUNNYISH_ICON if is_day else MOONYISH_ICON
+    elif weather_code in [2, 3]:
+        # Partly cloudy / Overcast
+        return CLOUD_ICON
+    elif weather_code in [45, 48]:
+        return FOG_ICON
+    elif weather_code in [51, 53, 55, 61, 63, 65, 66, 67, 80, 81, 82]:
+        return RAIN_ICON
+    elif weather_code in [71, 73, 75, 77, 85, 86]:
+        return SNOW_ICON
+    elif weather_code in [95, 96, 99]:
+        return THUNDER_ICON
+    else:
+        return CLOUD_ICON
+
 DEFAULT_LOCATION = """
 {
     "lat": 25.2048,
@@ -23,17 +80,21 @@ def main(config):
     now = time.now().in_location(timezone)
     time_str = now.format("3:04 PM")
 
-    # Fetch weather data from Open-Meteo
-    weather_url = "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=temperature_2m&temperature_unit=celsius" % (loc["lat"], loc["lng"])
+    # Fetch weather data from Open-Meteo (including weather code and is_day)
+    weather_url = "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=temperature_2m,weather_code,is_day&temperature_unit=celsius" % (loc["lat"], loc["lng"])
 
     weather_resp = http.get(weather_url, ttl_seconds = 600)
 
     if weather_resp.status_code != 200:
         temp_str = "--°C"
+        weather_icon = CLOUD_ICON
     else:
         weather_data = weather_resp.json()
         temp = int(weather_data["current"]["temperature_2m"])
         temp_str = "%d°C" % temp
+        weather_code = int(weather_data["current"]["weather_code"])
+        is_day = weather_data["current"]["is_day"] == 1
+        weather_icon = get_weather_icon(weather_code, is_day)
 
     return render.Root(
         child = render.Box(
@@ -54,11 +115,14 @@ def main(config):
                             ),
                         ],
                     ),
-                    # Weather in bottom right
+                    # Weather icon and temperature in bottom right
                     render.Row(
                         expanded = True,
                         main_align = "end",
+                        cross_align = "center",
                         children = [
+                            render.Image(src = weather_icon),
+                            render.Box(width = 2),
                             render.Text(
                                 content = temp_str,
                                 font = "tom-thumb",
