@@ -14,6 +14,7 @@ load("images/rainy.png", RAINY_FILE = "file")
 load("images/snowy.png", SNOWY_FILE = "file")
 load("images/thundery.png", THUNDERY_FILE = "file")
 load("images/foggy.png", FOGGY_FILE = "file")
+load("images/calendar.png", CALENDAR_FILE = "file")
 
 # Read icon data
 SUN_ICON = SUNNY_FILE.readall()
@@ -25,6 +26,7 @@ RAIN_ICON = RAINY_FILE.readall()
 SNOW_ICON = SNOWY_FILE.readall()
 THUNDER_ICON = THUNDERY_FILE.readall()
 FOG_ICON = FOGGY_FILE.readall()
+CALENDAR_ICON = CALENDAR_FILE.readall()
 
 def get_weather_icon(weather_code, is_day):
     """Return appropriate icon based on WMO weather code and time of day."""
@@ -128,7 +130,7 @@ def main(config):
             child = render.Column(
                 expanded = True,
                 children = [
-                    # Row 1: Calendar emoji and date
+                    # Row 1: Calendar icon and date
                     render.Box(
                         height = row_height,
                         child = render.Row(
@@ -136,7 +138,7 @@ def main(config):
                             main_align = "start",
                             cross_align = "center",
                             children = [
-                                render.Emoji(emoji = "📅", height = 8),
+                                render.Image(src = CALENDAR_ICON, height = 8),
                                 render.Box(width = 3),
                                 render.Text(
                                     content = date_str,
