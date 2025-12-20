@@ -123,61 +123,64 @@ def main(config):
     row_height = 10
 
     return render.Root(
-        child = render.Column(
-            expanded = True,
-            children = [
-                # Row 1: Clock emoji and time
-                render.Box(
-                    height = row_height,
-                    child = render.Row(
-                        expanded = True,
-                        main_align = "start",
-                        cross_align = "center",
-                        children = [
-                            render.Emoji(emoji = "🕐", height = 10),
-                            render.Box(width = 3),
-                            render.Text(
-                                content = time_str,
-                                font = "tb-8",
-                            ),
-                        ],
+        child = render.Padding(
+            pad = (2, 1, 2, 1),  # left, top, right, bottom
+            child = render.Column(
+                expanded = True,
+                children = [
+                    # Row 1: Calendar emoji and date
+                    render.Box(
+                        height = row_height,
+                        child = render.Row(
+                            expanded = True,
+                            main_align = "start",
+                            cross_align = "center",
+                            children = [
+                                render.Emoji(emoji = "📅", height = 8),
+                                render.Box(width = 3),
+                                render.Text(
+                                    content = date_str,
+                                    font = "tb-8",
+                                ),
+                            ],
+                        ),
                     ),
-                ),
-                # Row 2: Calendar emoji and date
-                render.Box(
-                    height = row_height,
-                    child = render.Row(
-                        expanded = True,
-                        main_align = "start",
-                        cross_align = "center",
-                        children = [
-                            render.Emoji(emoji = "📅", height = 10),
-                            render.Box(width = 3),
-                            render.Text(
-                                content = date_str,
-                                font = "tb-8",
-                            ),
-                        ],
+                    # Row 2: Clock emoji and time
+                    render.Box(
+                        height = row_height,
+                        child = render.Row(
+                            expanded = True,
+                            main_align = "start",
+                            cross_align = "center",
+                            children = [
+                                render.Emoji(emoji = "🕐", height = 10),
+                                render.Box(width = 3),
+                                render.Text(
+                                    content = time_str,
+                                    font = "tb-8",
+                                ),
+                            ],
+                        ),
                     ),
-                ),
-                # Row 3: Weather emoji and temperature
-                render.Box(
-                    height = row_height,
-                    child = render.Row(
-                        expanded = True,
-                        main_align = "start",
-                        cross_align = "center",
-                        children = [
-                            render.Emoji(emoji = weather_emoji, height = 10),
-                            render.Box(width = 3),
-                            render.Text(
-                                content = temp_str,
-                                font = "tb-8",
-                            ),
-                        ],
+                    # Row 3: Weather emoji and temperature
+                    render.Box(
+                        height = row_height,
+                        child = render.Row(
+                            expanded = True,
+                            main_align = "start",
+                            cross_align = "center",
+                            children = [
+                                render.Emoji(emoji = weather_emoji, height = 10),
+                                render.Box(width = 3),
+                                render.Text(
+                                    content = temp_str,
+                                    font = "tb-8",
+                                ),
+                            ],
+                        ),
                     ),
-                ),
-            ],
+                ],
+            ),
         ),
     )
 
