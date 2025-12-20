@@ -100,7 +100,7 @@ def main(config):
 
     # Get current time and date
     now = time.now().in_location(timezone)
-    time_str = now.format("3:04 PM")
+    time_str = now.format("15:04")
     date_str = now.format("Jan 2")
 
     # Fetch weather data from Open-Meteo (including weather code and is_day)
