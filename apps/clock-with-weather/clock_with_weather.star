@@ -61,6 +61,28 @@ def get_weather_icon(weather_code, is_day):
     else:
         return CLOUD_ICON
 
+def get_weather_emoji(weather_code, is_day):
+    """Return appropriate emoji based on WMO weather code and time of day."""
+    if weather_code == 0:
+        # Clear sky
+        return "☀️" if is_day else "🌙"
+    elif weather_code == 1:
+        # Mainly clear
+        return "🌤️" if is_day else "🌙"
+    elif weather_code in [2, 3]:
+        # Partly cloudy / Overcast
+        return "☁️"
+    elif weather_code in [45, 48]:
+        return "🌫️"
+    elif weather_code in [51, 53, 55, 61, 63, 65, 66, 67, 80, 81, 82]:
+        return "🌧️"
+    elif weather_code in [71, 73, 75, 77, 85, 86]:
+        return "❄️"
+    elif weather_code in [95, 96, 99]:
+        return "⛈️"
+    else:
+        return "☁️"
+
 DEFAULT_LOCATION = """
 {
     "lat": 25.2048,
@@ -76,9 +98,10 @@ def main(config):
     loc = json.decode(location)
     timezone = config.get("timezone", DEFAULT_TIMEZONE)
 
-    # Get current time
+    # Get current time and date
     now = time.now().in_location(timezone)
     time_str = now.format("3:04 PM")
+    date_str = now.format("Jan 2")
 
     # Fetch weather data from Open-Meteo (including weather code and is_day)
     weather_url = "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=temperature_2m,weather_code,is_day&temperature_unit=celsius" % (loc["lat"], loc["lng"])
@@ -87,50 +110,74 @@ def main(config):
 
     if weather_resp.status_code != 200:
         temp_str = "--°C"
-        weather_icon = CLOUD_ICON
+        weather_emoji = "☁️"
     else:
         weather_data = weather_resp.json()
         temp = int(weather_data["current"]["temperature_2m"])
         temp_str = "%d°C" % temp
         weather_code = int(weather_data["current"]["weather_code"])
         is_day = weather_data["current"]["is_day"] == 1
-        weather_icon = get_weather_icon(weather_code, is_day)
+        weather_emoji = get_weather_emoji(weather_code, is_day)
+
+    # Each row height = 32 / 3 ≈ 10 pixels
+    row_height = 10
 
     return render.Root(
-        child = render.Box(
-            child = render.Column(
-                expanded = True,
-                main_align = "space_between",
-                children = [
-                    # Top spacer
-                    render.Box(height = 8),
-                    # Time in the middle
-                    render.Row(
+        child = render.Column(
+            expanded = True,
+            children = [
+                # Row 1: Clock emoji and time
+                render.Box(
+                    height = row_height,
+                    child = render.Row(
                         expanded = True,
-                        main_align = "center",
-                        children = [
-                            render.Text(
-                                content = time_str,
-                                font = "6x13",
-                            ),
-                        ],
-                    ),
-                    # Weather icon and temperature in bottom right
-                    render.Row(
-                        expanded = True,
-                        main_align = "end",
+                        main_align = "start",
                         cross_align = "center",
                         children = [
-                            render.Image(src = weather_icon),
-                            render.Box(width = 2),
+                            render.Emoji(emoji = "🕐", height = 10),
+                            render.Box(width = 3),
                             render.Text(
-                                content = temp_str,
-                                font = "tom-thumb",
+                                content = time_str,
+                                font = "tb-8",
                             ),
                         ],
                     ),
-                ],
-            ),
+                ),
+                # Row 2: Calendar emoji and date
+                render.Box(
+                    height = row_height,
+                    child = render.Row(
+                        expanded = True,
+                        main_align = "start",
+                        cross_align = "center",
+                        children = [
+                            render.Emoji(emoji = "📅", height = 10),
+                            render.Box(width = 3),
+                            render.Text(
+                                content = date_str,
+                                font = "tb-8",
+                            ),
+                        ],
+                    ),
+                ),
+                # Row 3: Weather emoji and temperature
+                render.Box(
+                    height = row_height,
+                    child = render.Row(
+                        expanded = True,
+                        main_align = "start",
+                        cross_align = "center",
+                        children = [
+                            render.Emoji(emoji = weather_emoji, height = 10),
+                            render.Box(width = 3),
+                            render.Text(
+                                content = temp_str,
+                                font = "tb-8",
+                            ),
+                        ],
+                    ),
+                ),
+            ],
         ),
     )
 
